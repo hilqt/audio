@@ -1,0 +1,689 @@
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>連續播放 + 固定歌詞版面（支援 iPhone）</title>
+  <style>
+    body {
+      background-color: #f7f7f7;
+      margin: 0;
+      padding: 20px;
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+    }
+    .global-title {
+      font-size: 26px;
+      font-weight: bold;
+      margin-bottom: 16px;
+      color: #222;
+    }
+    .master-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .master-controls button {
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+    }
+    .btn-play-all { background-color: #2e7d32; }
+    .btn-stop-all { background-color: #c62828; }
+
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .song-item {
+      display: flex;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+    .song-item.playing {
+      border-color: #2e7d32;
+      background: #f1f8e9;
+      box-shadow: 0 4px 16px rgba(46, 125, 50, 0.25);
+    }
+    .song-item.playing .song-title {
+      color: #1b5e20;
+      font-weight: bold;
+    }
+    .song-left {
+      width: 340px;
+      min-width: 280px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid #e0e0e0;
+    }
+    .song-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .amp-controls {
+      background-color: #222;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .amp-controls button {
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .play  { background-color: #43a047; }
+    .pause { background-color: #fb8c00; }
+    .stop  { background-color: #e53935; }
+    .amp-controls label { color: #fff; font-size: 14px; }
+    .volume { flex: 1; accent-color: #fff; }
+
+    .song-lyrics-area {
+      flex: 1;
+      padding: 16px 20px;
+      background: #fffde7;
+      overflow-y: auto;
+      max-height: 220px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #333;
+      white-space: pre-line;
+    }
+    .song-lyrics-area:empty::before {
+      content: "（歌詞將顯示於此）";
+      color: #aaa;
+      font-style: italic;
+    }
+    .lyrics-data { display: none; }
+  </style>
+</head>
+<body>
+
+  <h1 class="global-title">校園民歌連續播放</h1>
+
+  <div class="master-controls">
+    <button class="btn-play-all" id="btnPlayAll">▶ 連續播放全部</button>
+    <button class="btn-stop-all" id="btnStopAll">■ 全部停止</button>
+  </div>
+
+  <!-- 共用播放器（隱藏） -->
+  <audio id="sharedPlayer" preload="auto"></audio>
+
+  <div class="song-list">
+
+    <!-- 第 1 首 -->
+    <div class="song-item" data-src="https://hilqt.github.io/audio/fly8.mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 酬我高飞志 》校园民歌</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《 酬我高飞志 》校园民歌  
+  词曲: 秋 潭
+
+粤语演唱：
+爱我母校　　教我公正信义　老师启心智
+去我幼稚　　耗费心血诲育　真像春风至
+虚心毋自恃　学习便致知　　时光逝去悔恨迟
+余暇毋浪费　善用现美姿　　学习终身不巳
+我要珍重　　我有坚决信念　爱惜少年时
+发愤向上　　挫折不会变异　酬我高飞志
+（重唱）
+      </div>
+    </div>
+
+    <!-- 第 2 首 -->
+    <div class="song-item" data-src="https://hilqt.github.io/audio/mistnight.mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 雾夜 》</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《 雾夜 》
+  配词 ： 秋 潭      
+  编曲 ： 秋 潭       
+ （原曲：日本童谣   《眬月夜》）
+      （粵語歌曲）
+    薄雾弥漫夜里一切
+    如梦如幻
+    天边月似含笑晏晏
+    遍把清辉散
+    啊 听那小溪轻诉
+    细语潺潺
+    野花摇曳晚风中
+    暗香轻泛
+
+    村中孩童做过了功课
+    爱嬉戏乐无限
+    欢歌越过云际山涧
+    笑声粲粲
+    朦胧看那舞影翩翩
+    好像众仙下凢
+    夜莺同伴唱一曲
+    对此夜讴赞
+      </div>
+    </div>
+
+    <!-- 第 3 首 -->
+    <div class="song-item" data-src="https://hilqt.github.io/audio/中華文化薪火傳_男.mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 中华文化薪火传 》男声独唱</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《 中华文化薪火传 》男声独唱    
+  词曲: 秋 潭
+历遍沧桑　　危难忧患　　寒梅傲霜笑
+万里风沙　　文化古邦　　泱泱气度超
+风霜千百年　迢迢路远不折腰　　薪火相传照
+古今文化　　意理通　　　真玄妙
+证历史　　　是与非　　　今知晓
+兴衰功过　　殷鉴毋忘掉
+学致知　　　经书诗礼开窍
+五千载智慧　只字行内闪耀
+沐晚风　　　迎朝日　　　黄河华山俏
+用你心　　　动我手　　　江山可更娇
+今天栽幼苗　大众尽耗心血浇　　他朝果硕了
+我中华兴　　处处皆春晓    
+      </div>
+    </div>
+
+    <!-- 第 4 首 -->
+    <div class="song-item" data-src="https://hilqt.github.io/audio/chinese_culture.mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 中华文化薪火传 》女声独唱</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《 中华文化薪火传 》女声独唱    
+  词曲: 秋 潭
+历遍沧桑　　危难忧患　　寒梅傲霜笑
+万里风沙　　文化古邦　　泱泱气度超
+风霜千百年　迢迢路远不折腰　　薪火相传照
+古今文化　　意理通　　　真玄妙
+证历史　　　是与非　　　今知晓
+兴衰功过　　殷鉴毋忘掉
+学致知　　　经书诗礼开窍
+五千载智慧　只字行内闪耀
+沐晚风　　　迎朝日　　　黄河华山俏
+用你心　　　动我手　　　江山可更娇
+今天栽幼苗　大众尽耗心血浇　　他朝果硕了
+我中华兴　　处处皆春晓    
+      </div>
+    </div>
+
+    <!-- 第 5 首 -->
+    <div class="song-item" data-src="https://hilqt.github.io/audio/246 (3).mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 登鹳雀楼 》男声独唱</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《 登鹳雀楼 》男声独唱
+诗：唐·王之涣       
+曲: 秋 潭
+        
+白日依山盡
+黄河入海流
+欲窮千里目
+更上一層樓 
+（重唱）       
+      </div>
+    </div>
+
+    <!-- 第 6 首 -->
+    <div class="song-item" data-src="https://hilqt.github.io/audio/repaired246.mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 登鹳雀楼 》女声广东话版</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《 登鹳雀楼 》女声独唱  广东话版
+诗：唐·王之涣       
+曲: 秋 潭
+        
+白日依山盡
+黄河入海流
+欲窮千里目
+更上一層樓 
+（重唱）        
+      </div>
+    </div>
+
+    <!-- 第 7 首 -->
+    <div class="song-item" data-src="https://hilqt.github.io/audio/玉蘭花開2.mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 玉兰花开 》 同名小说主题曲</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《 玉兰花开 》
+同名小说主题曲       
+詞 曲: 秋 潭
+        
+滿山玉蘭綻放
+送來淡淡芳香
+漫天飛花飄落
+遍地銀白如雪霜
+往年玉蘭花開
+聽慣姑娘歌唱
+今年花開依舊
+再見不到姑娘模樣
+姑娘哟妳在何方
+不要四處流浪
+這裡有妳的牽掛
+有等妳歸家的盼望
+天上人間兩茫茫
+姑娘哟妳將何往
+屋前點點燈光
+把夢中歸路為妳照亮
+花兒為誰憔悴
+一夜卸下淡妝
+朝暉映顆顆露滴
+可是姑娘晶瑩淚光
+朝暉映顆顆露滴
+是姑娘晶瑩淚光
+      </div>
+    </div>
+
+    <!-- 第 8 首 -->
+    <div class="song-item" data-src="https://hilqt.github.io/audio/guitar&flute2.mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 玉兰花开 》插曲</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《 玉兰花开 》插曲 
+     作曲 : 秋 潭  
+      </div>
+    </div>
+
+    <!-- 第 9 首 -->
+    <div class="song-item" data-src="https://raw.githubusercontent.com/hilcm/CD-record/main/11 夜色濃 (3).mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 夜色浓 》女声独唱</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《  夜色濃 》女声独唱
+　
+词：梁秋潭   曲： 秋 潭   编曲 ：秋 潭
+粤韵歌曲
+
+夜色浓 难入梦
+静听寒虫诉隐衷    
+声声叫得人寂寞
+似此良夜   
+月朗天空*
+      
+月溶溶 花影动
+冷香微沁习习风    
+怎得风儿解人意
+暗偷心事   
+送过墙东
+
+*注： 月是那么清朗，天是那么空旷。
+      </div>
+    </div>
+
+    <!-- 第 10 首 -->
+    <div class="song-item" data-src="https://raw.githubusercontent.com/hilcm/CD-record/main/風入松.mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 风入松 》女声独唱</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《 风入松 》女声独唱
+   ----黄昏述怀
+词：梁秋潭   曲：秋 潭   编曲 ：秋 潭
+
+多年夙愿见初心  
+失落到如今
+蹉跎岂关崎岖路  
+也疲累 
+几许艰辛
+尘俗网中岁月
+清歌声里黄昏
+
+人生到处本无痕  
+风过莫追寻
+拼将心力扶贫苦   
+不言退 
+尽献余温
+苗裔茁壮郁郁
+神州兴盛欣欣
+
+    此词写於2022年。与《夜色浓》相隔55年。写《夜色浓》时是“为赋新词强说愁”的青少年；写《风入松》则鬓已星星矣!**
+    从来不知有《风入松》这词牌，也从未读过此词，是素云同学一力促成的。
+    其实，我读过的词真是屈指可数。此非谦逊，千真万确，并无虚言。
+    「尘俗网中岁月 轻歌声里黄昏」
+    真是我跟父亲一生的写照！
+        
+**注：
+    “鬓已星星“出自宋词人蒋捷《虞美人》，比喻白发如星点点。
+      </div>
+    </div>
+
+    <!-- 第 11 首 -->
+    <div class="song-item" data-src="https://hilqt.github.io/audio/4.望鄉謠3b (3).mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《 望乡谣 》男声独唱</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《  望乡谣 》男声独唱
+曲/词：秋潭　　
+引诗：唐·李白
+
+一、
+床前明月光　疑是地上霜　
+举头望明月　低头思故乡
+思故乡　想故乡　
+小狗落寞远方望　杨柳脉脉舒袖扬
+忆故乡　念故乡　
+堂前老父轻吟唱　母亲下厨飘饭香
+啊　故乡　悠悠乡音心常响
+啊　故乡　纯纯乡情思忆长
+床前明月光　疑是地上霜　
+举头望明月　低头思故乡
+
+二、
+床前明月光　疑是地上霜　
+举头望明月　低头思故乡
+思故乡　想故乡　
+小弟树上把果尝　阿妹月下洗衣裳
+忆故乡　念故乡　
+孩童书声朗锵锵　男女老幼共农桑
+啊　故乡　融融乡里溢和祥
+啊　故乡　浓浓乡思寄远方
+床前明月光　疑是地上霜　
+举头望明月　低头思故乡
+
+
+   ***             ***               ***
+
+隨想：
+    更深人静，倚窗而立，碧空明月，满室清辉。乐曲以琵琶抡指，撩起浓浓乡愁。歌词引李白《静夜思》带出乡思，全曲没有对乡事太多着墨，但草木猫狗皆有情，从小狗每天落寞远望，杨柳脉脉期盼，等待故人归来，以及父母弟妹日常生活的点滴，都勾起对家乡的思忆。
+      </div>
+    </div>
+
+    <!-- 第 12 首 -->
+    <div class="song-item" data-src="https://raw.githubusercontent.com/hilcm/CD-record/main/望鄉謠_女.mp3">
+      <div class="song-left">
+        <div class="song-title">🎵 《  望乡谣 》女声独唱</div>
+        <div class="amp-controls">
+          <button class="play">▶</button>
+          <button class="pause">Ⅱ</button>
+          <button class="stop">■</button>
+          <label>音量</label>
+          <input class="volume" type="range" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="song-lyrics-area"></div>
+      <div class="lyrics-data">
+《  望乡谣 》女声独唱
+曲/词：秋潭　　
+引诗：唐·李白
+
+一、
+床前明月光　疑是地上霜　
+举头望明月　低头思故乡
+思故乡　想故乡　
+小狗落寞远方望　杨柳脉脉舒袖扬
+忆故乡　念故乡　
+堂前老父轻吟唱　母亲下厨飘饭香
+啊　故乡　悠悠乡音心常响
+啊　故乡　纯纯乡情思忆长
+床前明月光　疑是地上霜　
+举头望明月　低头思故乡
+
+床前明月光　疑是地上霜　
+举头望明月　低头思故乡
+思故乡　想故乡　
+小弟树上把果尝　阿妹月下洗衣裳
+忆故乡　念故乡　
+孩童书声朗锵锵　男女老幼共农桑
+啊　故乡　融融乡里溢和祥
+啊　故乡　浓浓乡思寄远方
+床前明月光　疑是地上霜　
+举头望明月　低头思故乡
+
+
+   ***             ***               ***
+
+隨想：
+    更深人静，远处传来几下钟声，教人想到「姑苏城外寒山寺，夜半钟声到客船」的意境。倚窗而立，碧空明月，满室清辉。乐曲以琵琶抡指，撩起浓浓乡愁。歌词引李白《静夜思》带出乡思，全曲没有对乡事太多着墨，但草木猫狗皆有情，从小狗每天落寞远望，杨柳脉脉期盼，等待故人归来，以及父母弟妹日常生活的点滴，都勾起对家乡的思忆。
+      </div>
+    </div>
+
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  const player = document.getElementById('sharedPlayer');
+  const songItems = Array.from(document.querySelectorAll('.song-item'));
+  let currentIndex = -1;
+  let isContinuous = false;
+  const DELAY_MS = 3000; // 靜待秒數（可改）
+
+  // 全部停止
+  function stopAll() {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    songItems.forEach(item => {
+      item.classList.remove('playing');
+      const area = item.querySelector('.song-lyrics-area');
+      if (area) area.textContent = '';
+    });
+    currentIndex = -1;
+    isContinuous = false;
+  }
+
+  // 顯示歌詞
+  function showLyrics(item) {
+    songItems.forEach(s => {
+      const area = s.querySelector('.song-lyrics-area');
+      if (area) area.textContent = '';
+    });
+    const lyricsData = item.querySelector('.lyrics-data');
+    const lyricsArea = item.querySelector('.song-lyrics-area');
+    if (lyricsData && lyricsArea) {
+      lyricsArea.textContent = lyricsData.textContent.trim();
+    }
+  }
+
+  // 播放指定索引
+  function playAt(index) {
+    if (index < 0 || index >= songItems.length) {
+      stopAll();
+      return;
+    }
+
+    // 移除其他高亮
+    songItems.forEach((item, i) => {
+      if (i !== index) item.classList.remove('playing');
+    });
+
+    const item = songItems[index];
+    const src = item.dataset.src;
+    if (!src) return;
+
+    currentIndex = index;
+    item.classList.add('playing');
+    showLyrics(item);
+
+    // 關鍵：同一個 player 只換 src
+    player.src = src;
+    player.play().catch(err => {
+      console.warn('播放被阻擋：', err);
+    });
+  }
+
+  // 歌曲結束 → 靜待後播下一首
+  player.addEventListener('ended', () => {
+    const item = songItems[currentIndex];
+    if (item) {
+      item.classList.remove('playing');
+      const area = item.querySelector('.song-lyrics-area');
+      if (area) area.textContent = '';
+    }
+
+    if (isContinuous) {
+      setTimeout(() => {
+        playAt(currentIndex + 1);
+      }, DELAY_MS);
+    } else {
+      currentIndex = -1;
+    }
+  });
+
+  // 綁定每首歌按鈕
+  songItems.forEach((item, index) => {
+    const playBtn = item.querySelector('.play');
+    const pauseBtn = item.querySelector('.pause');
+    const stopBtn = item.querySelector('.stop');
+    const volume = item.querySelector('.volume');
+
+    // 音量同步
+    if (volume) {
+      player.volume = parseFloat(volume.value);
+      volume.addEventListener('input', () => {
+        player.volume = parseFloat(volume.value);
+      });
+    }
+
+    // 播放單曲
+    playBtn.addEventListener('click', () => {
+      isContinuous = false;
+      playAt(index);
+    });
+
+    // 暫停
+    pauseBtn.addEventListener('click', () => {
+      player.pause();
+    });
+
+    // 停止本首
+    stopBtn.addEventListener('click', () => {
+      if (currentIndex === index) {
+        stopAll();
+      }
+    });
+  });
+
+  // 總開關
+  document.getElementById('btnPlayAll').addEventListener('click', () => {
+    stopAll();
+    isContinuous = true;
+    playAt(0);
+  });
+
+  document.getElementById('btnStopAll').addEventListener('click', stopAll);
+
+})();
+</script>
+</body>
+</html>
+  
